@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>你是哪种主角命？ · 趣味测试</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { background:#f3ece3; }
+  body {
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:#3a2e2a; min-height:100vh;
+    background: radial-gradient(120% 60% at 50% 0%, #faf3e7 0%, #f3ece3 55%, #eee2d2 100%);
+  }
+  .wrap { max-width:480px; margin:0 auto; padding:28px 20px 40px; }
+  .serif { font-family:"Songti SC","STSong","Noto Serif SC","SimSun",serif; }
+  .view { display:none; animation:fade .45s ease both; }
+  .view.on { display:block; }
+  @keyframes fade { from { opacity:0; transform:translateY(10px);} to { opacity:1; transform:none;} }
+
+  /* ---------- 封面 ---------- */
+  .cover-card {
+    background:#fffdf9; border:1px solid #e5d5bd; border-radius:18px;
+    padding:44px 28px 36px; text-align:center; position:relative;
+    box-shadow:0 12px 32px rgba(120,84,40,.12);
+  }
+  .cover-card::before {
+    content:""; position:absolute; inset:9px; border:1px solid #d9c193; border-radius:12px; pointer-events:none;
+  }
+  .cover-kicker { letter-spacing:.5em; font-size:12px; color:#b08a3e; margin-bottom:18px; }
+  .cover-title { font-size:40px; line-height:1.3; color:#5d2a33; font-weight:700; }
+  .cover-title em { font-style:normal; color:#a03d4e; }
+  .cover-sub { margin:20px auto 6px; font-size:15px; line-height:1.9; color:#7a675a; max-width:300px; }
+  .cover-meta { font-size:12px; color:#b39f8a; margin-top:14px; letter-spacing:.15em; }
+  .btn {
+    display:inline-block; margin-top:30px; padding:15px 52px; border:none; cursor:pointer;
+    background:linear-gradient(135deg,#a03d4e,#7e2f3e); color:#fdf6ea; font-size:17px;
+    letter-spacing:.3em; text-indent:.3em; border-radius:999px;
+    box-shadow:0 8px 20px rgba(126,47,62,.35); transition:transform .15s ease, box-shadow .15s ease;
+    font-family:inherit;
+  }
+  .btn:active { transform:scale(.97); box-shadow:0 4px 12px rgba(126,47,62,.3); }
+  .btn.ghost { background:#fffdf9; color:#8e3b46; border:1px solid #cfa3ab; box-shadow:none; letter-spacing:.15em; text-indent:.15em; padding:12px 34px; font-size:15px; }
+  .disclaimer { text-align:center; font-size:11px; color:#b39f8a; margin-top:22px; line-height:1.7; }
+
+  /* ---------- 答题 ---------- */
+  .progress-row { display:flex; align-items:center; gap:12px; margin:6px 2px 20px; }
+  .progress-track { flex:1; height:6px; background:#e7dac4; border-radius:99px; overflow:hidden; }
+  .progress-fill { height:100%; width:0; background:linear-gradient(90deg,#c9a24b,#a03d4e); border-radius:99px; transition:width .35s ease; }
+  .progress-num { font-size:12px; color:#a58a68; letter-spacing:.1em; white-space:nowrap; }
+  .q-card { background:#fffdf9; border:1px solid #e9dcc4; border-radius:16px; padding:28px 22px 24px; box-shadow:0 10px 26px rgba(120,84,40,.10); }
+  .q-tag { font-size:11px; letter-spacing:.4em; color:#b08a3e; margin-bottom:12px; }
+  .q-text { font-size:20px; line-height:1.6; color:#4a2f28; font-weight:600; margin-bottom:22px; }
+  .opt {
+    display:block; width:100%; text-align:left; cursor:pointer; font-family:inherit;
+    background:#faf5ec; border:1px solid #e7dac4; color:#54423a; border-radius:12px;
+    padding:15px 16px; font-size:15.5px; line-height:1.55; margin-bottom:12px;
+    transition:all .15s ease;
+  }
+  .opt:active, .opt:hover { background:#f7ead9; border-color:#c9a24b; }
+  .opt.picked { background:#a03d4e; border-color:#a03d4e; color:#fdf6ea; }
+
+  /* ---------- 结果 ---------- */
+  .result-card {
+    background:#fffdf9; border:1px solid #e5d5bd; border-radius:18px; overflow:hidden;
+    box-shadow:0 14px 34px rgba(120,84,40,.14); text-align:center;
+  }
+  .result-head { padding:34px 24px 6px; position:relative; }
+  .result-head::before { content:""; position:absolute; inset:9px; border:1px solid #d9c193; border-radius:12px; pointer-events:none; }
+  .result-kicker { letter-spacing:.5em; font-size:11px; color:#b08a3e; }
+  .result-name { font-size:38px; color:#5d2a33; font-weight:700; margin:14px 0 10px; line-height:1.25; }
+  .result-motto { font-size:16px; color:#a03d4e; line-height:1.7; padding:0 14px; }
+  .result-divider { width:56px; height:2px; background:linear-gradient(90deg,transparent,#c9a24b,transparent); margin:20px auto 4px; }
+  .result-body { padding:14px 28px 6px; text-align:left; }
+  .result-desc { font-size:15px; line-height:2.0; color:#54423a; }
+  .result-lines { padding:8px 28px 26px; text-align:left; }
+  .result-line { font-size:14.5px; line-height:1.8; color:#54423a; padding:11px 0; border-top:1px dashed #e2d2b6; }
+  .result-line b { color:#8e3b46; font-weight:600; margin-right:8px; letter-spacing:.1em; }
+  .share-hint {
+    margin:20px 4px 0; padding:16px 18px; background:#faf1de; border:1px dashed #c9a24b; border-radius:12px;
+    font-size:14px; line-height:1.8; color:#7a5c2e; text-align:center;
+  }
+  .result-actions { text-align:center; margin-top:20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 封面页 -->
+  <section id="view-cover" class="view on">
+    <div class="cover-card">
+      <div class="cover-kicker serif">趣 味 测 试</div>
+      <h1 class="cover-title serif">你是哪种<em>主角命</em>？</h1>
+      <p class="cover-sub">每个人这辈子，都拿着一本属于自己的女主剧本。<br>24 道题，测出你的人生主角光环是哪一种。</p>
+      <button class="btn" id="btn-start">开始测试</button>
+      <div class="cover-meta">共 24 题 · 约 3 分钟 · 30 种命格</div>
+    </div>
+    <p class="disclaimer">娱乐测试，结果仅供娱乐<br>请凭第一直觉作答，答案没有对错</p>
+  </section>
+
+  <!-- 答题页 -->
+  <section id="view-quiz" class="view">
+    <div class="progress-row">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-num" id="progress-num">1 / 20</div>
+    </div>
+    <div class="q-card">
+      <div class="q-tag serif" id="q-tag">第 一 题</div>
+      <div class="q-text" id="q-text"></div>
+      <div id="q-opts"></div>
+    </div>
+    <p class="disclaimer">凭第一感觉选，测出来才准哦</p>
+  </section>
+
+  <!-- 结果页 -->
+  <section id="view-result" class="view">
+    <div class="result-card">
+      <div class="result-head">
+        <div class="result-kicker serif">你 的 主 角 命 格</div>
+        <div class="result-name serif" id="r-name"></div>
+        <div class="result-motto serif" id="r-motto"></div>
+        <div class="result-divider"></div>
+      </div>
+      <div class="result-body"><p class="result-desc" id="r-desc"></p></div>
+      <div class="result-lines">
+        <div class="result-line"><b>感情</b><span id="r-love"></span></div>
+        <div class="result-line"><b>事业</b><span id="r-career"></span></div>
+        <div class="result-line"><b>幸运提示</b><span id="r-lucky"></span></div>
+      </div>
+    </div>
+    <div class="share-hint">📸 长按截图保存你的命格卡<br>分享给闺蜜，喊她也来测测自己是哪种主角命</div>
+    <div class="result-actions">
+      <button class="btn ghost" id="btn-again">再测一次</button>
+    </div>
+    <p class="disclaimer">娱乐测试，结果仅供娱乐，不构成任何人生建议</p>
+  </section>
+
+</div>
+<script>
+"use strict";
+/* ================= 数据区（与 content.md 同步） ================= */
+/* 选项格式：[文案, 主维度, 主分, 副维度, 副分] */
+const QUESTIONS = [
+ { q:"周末终于空出来，你最想怎么过？", o:[
+   ["睡到自然醒，点个好吃的，谁也别找我","XIANG",2,"ZI",1],
+   ["约闺蜜逛街拍照，热闹才是正经事","JIAO",2,"XIANG",1],
+   ["学个新技能、看看书，给未来攒底气","YE",2,"LI",1],
+   ["陪家人朋友聊聊天，慢慢过","WEN",2,"XIANG",1] ]},
+ { q:"工作上被人甩了锅，你的第一反应是？", o:[
+   ["当场把证据摆出来，谁的锅谁背","LI",2,"YE",1],
+   ["先忍下来，回头用结果让所有人闭嘴","YE",2,"ZI",1],
+   ["有点委屈但不想撕破脸，私下找领导说清","LI",2,"WEN",1],
+   ["无所谓，下班就忘，快乐最重要","XIANG",2,"ZI",1] ]},
+ { q:"闺蜜深夜打电话来哭诉，你会？", o:[
+   ["陪她骂、陪她哭，先给她情绪出口","WEN",2,"JIAO",1],
+   ["帮她捋逻辑、想办法，出主意","LI",2,"WEN",1],
+   ["直接出门去找她，当面陪着才安心","JIAO",2,"WEN",1],
+   ["告诉她天大的事明天再说，先睡觉","XIANG",2,"LI",1] ]},
+ { q:"发工资那天，你的第一笔钱最想花在？", o:[
+   ["存起来或理财，安全感是攒出来的","LI",2,"YE",1],
+   ["买下心仪很久的东西，犒劳自己","XIANG",2,"ZI",1],
+   ["给爸妈或喜欢的人买礼物","WEN",2,"JIAO",1],
+   ["投资自己：课程、健身、形象管理","YE",2,"JIAO",1] ]},
+ { q:"出去旅行时，你是哪种人？", o:[
+   ["攻略做到小时级，绝不浪费时间","LI",2,"YE",1],
+   ["走到哪算哪，惊喜才是旅行的意义","ZI",2,"XIANG",1],
+   ["负责貌美如花和拍照出片","JIAO",2,"XIANG",1],
+   ["找个舒服的地方发呆，把节奏慢下来","XIANG",2,"WEN",1] ]},
+ { q:"有人夸你「你好厉害」，你心里想的是？", o:[
+   ["这才哪到哪，我的目标还远着呢","YE",2,"LI",1],
+   ["开心收下，顺手把对方也夸回去","JIAO",2,"ZI",1],
+   ["低调低调，运气好而已","XIANG",2,"YE",1],
+   ["被看见的感觉真好，继续闪闪发光","ZI",2,"JIAO",1] ]},
+ { q:"做重要决定时，你最信什么？", o:[
+   ["数据和利弊分析","LI",2,"YE",1],
+   ["第一直觉，感觉对了就冲","ZI",2,"YE",1],
+   ["过来人的经验和建议","WEN",2,"LI",1],
+   ["心情和状态，状态对了什么都对","XIANG",2,"ZI",1] ]},
+ { q:"你的朋友圈最常发的是？", o:[
+   ["很少发，我的生活不需要围观","ZI",2,"LI",1],
+   ["美食、风景和好看的自拍","JIAO",2,"XIANG",1],
+   ["工作成果和成长记录","YE",2,"JIAO",1],
+   ["日常碎碎念，温暖的小确幸","WEN",2,"XIANG",1] ]},
+ { q:"压力大到快撑不住时，你靠什么回血？", o:[
+   ["一个人待着，谁都别理我","ZI",2,"XIANG",1],
+   ["找朋友倾诉，被陪着就好了","WEN",2,"JIAO",1],
+   ["列个计划，把问题一个个解决掉","LI",2,"YE",1],
+   ["吃顿好的或买买买，先快乐再说","XIANG",2,"JIAO",1] ]},
+ { q:"你理想中的爱情是？", o:[
+   ["势均力敌，一起变得更好","YE",2,"LI",1],
+   ["被偏爱、被宠着，细节里都是爱","WEN",2,"JIAO",1],
+   ["各自独立，又彼此惦记","ZI",2,"WEN",1],
+   ["平平淡淡，吃好睡好就是福","XIANG",2,"WEN",1] ]},
+ { q:"被长辈催问近况（催婚催工作），你的态度是？", o:[
+   ["笑着打太极，场面不能冷","JIAO",2,"WEN",1],
+   ["我的节奏我做主，不多解释","ZI",2,"YE",1],
+   ["理解他们的担心，坐下来好好聊一次","WEN",2,"LI",1],
+   ["转移话题，端茶倒水糊弄过去","XIANG",2,"LI",1] ]},
+ { q:"打开衣柜，你最常穿的风格是？", o:[
+   ["干练利落，气场全开","YE",2,"JIAO",1],
+   ["温柔系，舒服又好看","WEN",2,"XIANG",1],
+   ["随性街头，怎么自在怎么来","ZI",2,"XIANG",1],
+   ["精致到位，我是细节控","JIAO",2,"LI",1] ]},
+ { q:"在团队或聚会里，你通常是哪个角色？", o:[
+   ["拍板定方向的人","YE",2,"LI",1],
+   ["出主意、理思路的人","LI",2,"JIAO",1],
+   ["照顾大家感受、活跃气氛的人","JIAO",2,"XIANG",1],
+   ["安安静静，但谁难受你第一个发现","WEN",2,"LI",1] ]},
+ { q:"突然多出一笔五万块奖金，你会？", o:[
+   ["存着或投资，钱要生钱","LI",2,"YE",1],
+   ["来一场说走就走的旅行","ZI",2,"XIANG",1],
+   ["报个一直想学的课，或投进自己的小事业","YE",2,"LI",1],
+   ["请重要的人吃大餐，一起开心","JIAO",2,"WEN",1] ]},
+ { q:"深夜 emo 的时候，你脑子里最常想的是？", o:[
+   ["我的人生到底要去哪里","YE",2,"ZI",1],
+   ["好想有个人能懂我","WEN",2,"JIAO",1],
+   ["明天的事明天再说吧","XIANG",2,"ZI",1],
+   ["把烦恼写下来，理一理就好了","LI",2,"WEN",1] ]},
+ { q:"你最受不了哪种人？", o:[
+   ["拎不清还爱指手画脚的","LI",2,"YE",1],
+   ["只索取不付出、总消耗你情绪的","LI",2,"WEN",1],
+   ["什么都要管、束缚你的","ZI",2,"YE",1],
+   ["无趣又扫兴的","JIAO",2,"XIANG",1] ]},
+ { q:"新的一年，你最想许的愿是？", o:[
+   ["升职加薪，搞钱搞事业","YE",2,"JIAO",1],
+   ["身边的人都平平安安","WEN",2,"XIANG",1],
+   ["去更多地方，做更多没做过的事","ZI",2,"JIAO",1],
+   ["睡个好觉，日子慢一点","XIANG",2,"LI",1] ]},
+ { q:"被人误解了，你会？", o:[
+   ["必须解释清楚，是非要分明","LI",2,"JIAO",1],
+   ["算了，懂我的人自然懂","ZI",2,"WEN",1],
+   ["有点难过，但不想把事闹大","LI",2,"WEN",1],
+   ["不多说，用之后的行动证明给他看","YE",2,"LI",1] ]},
+ { q:"你心里「过得好」的标准是？", o:[
+   ["有自己的事业和话语权","YE",2,"JIAO",1],
+   ["内心安定，不慌不忙","XIANG",2,"WEN",1],
+   ["被爱包围，身边都是对的人","JIAO",2,"WEN",1],
+   ["想去哪去哪，想拒绝就拒绝，这才叫自由","ZI",2,"LI",1] ]},
+ { q:"想象十年后的自己，你希望她在？", o:[
+   ["自己的办公室里，雷厉风行","YE",2,"LI",1],
+   ["喜欢的城市里，过着松弛的小日子","XIANG",2,"ZI",1],
+   ["一大家子人围着，热热闹闹","WEN",2,"JIAO",1],
+   ["满世界跑，活成别人羡慕的样子","ZI",2,"JIAO",1] ]},
+ { q:"朋友送你一份超出预期的贵重礼物，你的第一反应是？", o:[
+   ["开心收下，记在心里，以后加倍对她好","WEN",2,"JIAO",1],
+   ["有点压力，想着怎么等价回礼才不欠人情","LI",2,"WEN",1],
+   ["大方晒出来，快乐就是要分享","JIAO",2,"ZI",1],
+   ["开心收下，暗暗下决心：以后混好了，加倍还她","YE",2,"WEN",1] ]},
+ { q:"如果可以给人生加一个「外挂」，你最想要？", o:[
+   ["过目不忘的脑子，学什么都快","LI",2,"YE",1],
+   ["吃不胖的体质，快乐干饭无负担","XIANG",2,"WEN",1],
+   ["一种让人又爱又服气的气场，谁都压不住你","YE",2,"WEN",1],
+   ["一眼看透人心的本事","LI",2,"JIAO",1] ]},
+ { q:"哪种生活画面最戳你？", o:[
+   ["在喜欢的城市有间小店，慢慢经营","XIANG",2,"YE",1],
+   ["背包走天涯，哪里都是家","ZI",2,"XIANG",1],
+   ["热热闹闹一大家子，烟火气十足","JIAO",2,"WEN",1],
+   ["一个人去山里住几天，与世隔绝","ZI",2,"WEN",1] ]},
+ { q:"选一个词，形容你最想成为的样子？", o:[
+   ["美得有攻击性，谁也不敢小瞧","JIAO",2,"YE",1],
+   ["温柔但有主意，谁也拿捏不了","WEN",2,"YE",1],
+   ["自由自在，谁也留不住","ZI",2,"JIAO",1],
+   ["慢悠悠的，但什么都有了","XIANG",2,"LI",1] ]}
+];
+
+/* 命格表顺序即同分优先顺序；score = 主维度×3 + 副维度×2 + 校准值 bias（-1~+2，平衡分布用） */
+const RESULTS = [
+ { name:"清醒大女主", main:"YE", sub:"LI", bias:-1,
+   motto:"不依附、不将就，人生这盘棋，自己落子。",
+   desc:"你看世界自带清醒滤镜：该努力时不含糊，该放手时不纠缠。你的剧本没有「等谁来救」的桥段，安全感从来都是自己给自己的。你有野心，也有把野心落地的脑子，知道什么值得争取、什么不配消耗你。人生走向是稳步向上的大女主线：前期打地基，后期收成果，越活越有话语权。",
+   love:"只接受势均力敌的爱，宁缺毋滥。",
+   career:"适合掌舵型角色，越往高处走越如鱼得水。",
+   lucky:"你的好运气，常常藏在一次果断的「拒绝」之后。" },
+ { name:"逆袭黑马", main:"YE", sub:"ZI", bias:0,
+   motto:"前期不声不响，后期一鸣惊人。",
+   desc:"你的剧本是标准的逆袭线：起点可能不起眼，但你心里一直憋着一股不服输的劲。别人看你安安静静，其实你在悄悄蓄力——攒本事、攒资源、等时机。你不爱被规矩框住，越是被看轻，越能爆发出能量。你的高光时刻不在开场，在后半程，而且一次比一次亮。",
+   love:"先立业再谈情，欣赏你野心的人才是对的人。",
+   career:"适合需要闯劲的赛道，翻盘是你的保留节目。",
+   lucky:"被低估的时候别急着证明，攒着劲用在结果上。" },
+ { name:"团宠小太阳", main:"JIAO", sub:"WEN", bias:-1,
+   motto:"走到哪里，哪里就亮起来。",
+   desc:"你是人群里的光源体质：真诚、热乎、会照顾人，谁和你待在一起都觉得舒服。你的剧本不靠勾心斗角推进，靠的是人缘和口碑——朋友愿意帮你，长辈愿意疼你，机会常常是「有人想到你」带来的。你的福气不在独闯天下，在众星捧月里把日子过得热热闹闹。",
+   love:"被偏爱是你的常态，记得也要留一点爱给自己。",
+   career:"适合与人打交道的领域，口碑就是你的招牌。",
+   lucky:"多笑笑，你的贵人运都写在脸上了。" },
+ { name:"隐形富婆", main:"YE", sub:"XIANG", bias:1,
+   motto:"不显山不露水，银行卡里有底气。",
+   desc:"你的剧本走的是闷声发财路线：表面岁月静好，背地里小金库稳步增长。你对钱有天然的敏感度，该省的省、该花的花，从不为面子买单。你的野心不张扬，享受也不将就，是那种「看不出有钱，但什么都不缺」的高级活法。后半生剧本：越过越宽裕，越活越自在。",
+   love:"比起甜言蜜语，你更看重对方会不会过日子。",
+   career:"适合能积累的赛道，时间和复利都站在你这边。",
+   lucky:"少晒多攒，你的财运怕张扬。" },
+ { name:"温柔力量", main:"WEN", sub:"YE", bias:2,
+   motto:"温柔是外表，坚定是内核。",
+   desc:"你看起来好说话，其实心里有一杆秤，比谁都稳。你的剧本是「以柔克刚」型：不吵不闹，但想要的东西最后都能拿到；不声不响，却总在关键时刻扛住事。你的温柔不是讨好，是修养；你的坚定不是强势，是底线。这样的人，年轻时容易被低估，年纪越大越吃香。",
+   love:"你的温柔值得被珍惜，别给不懂珍惜的人。",
+   career:"适合需要耐心和韧性的长期主义赛道。",
+   lucky:"坚持做你自己，时间会替你说话。" },
+ { name:"人间军师", main:"LI", sub:"JIAO", bias:-1,
+   motto:"别人的人生难题，到你这儿都有解。",
+   desc:"朋友遇事第一个想到的就是你——因为你脑子快、看得透、嘴还严。你的剧本是智囊型女主：不一定要站在台前，但每个重要场合都少不了你的判断。你擅长把一团乱麻理成线头，这份清醒和靠谱，是越老越值钱的本事。你的舞台在幕后，但你的分量没人敢轻看。",
+   love:"容易被「有想法」的人吸引，精神共鸣比颜值重要。",
+   career:"适合策划、咨询、管理类角色，天生的操盘手。",
+   lucky:"你的建议很贵，别免费送给不值得的人。" },
+ { name:"自由野马", main:"ZI", sub:"JIAO", bias:0,
+   motto:"风往哪儿吹，你说了算。",
+   desc:"你的剧本里没有「被安排」三个字。你天生带着野劲和光芒，喜欢的东西就去追，不喜欢的场合转身就走，谁也别想用「应该」绑住你。你的人生走向是越活越开阔：城市、职业、生活方式都可能换好几轮，每一轮都比上一轮更像自己。别人羡慕的不是你的运气，是你的胆量。",
+   love:"只为心动买单，能并肩跑的人才配和你在一起。",
+   career:"适合自由度高的领域，框太多的地方留不住你。",
+   lucky:"你的好运在路上，多出门、多尝试。" },
+ { name:"不好惹的玫瑰", main:"WEN", sub:"LI", bias:0,
+   motto:"美是第一眼，刺是底线。",
+   desc:"你兼具玫瑰的明艳和刺的清醒：好接近，但不好欺负。你的剧本是「温柔有锋芒」型：平时温温柔柔，一旦有人越界，你收起笑脸的样子能让对方记很久。你懂人情世故，却不被人情绑架；你心软，但从不在同一件事上心软两次。这种人，活得漂亮，也活得安全。",
+   love:"尊重你边界的人，才有资格走近你。",
+   career:"适合需要原则和手腕并存的位置。",
+   lucky:"你的刺不是坏脾气，是护身符，别轻易拔掉。" },
+ { name:"治愈系女主", main:"WEN", sub:"XIANG", bias:0,
+   motto:"和你在一起的人，都会慢慢好起来。",
+   desc:"你自带一种让人安心的气场：不急躁、不攀比，日子过得有滋有味。你的剧本是细水长流型：没有大起大落的狗血，只有稳稳的幸福在累积。你擅长把普通日子过出暖意——一顿热饭、一句安慰、一个拥抱，你的存在本身就是身边人的福气。你的好命，是修出来的。",
+   love:"适合细水长流的陪伴，你值得被温柔以待。",
+   career:"适合需要温度和耐心的领域，口碑慢慢发光。",
+   lucky:"先治愈好自己，你的好运会自己排队来。" },
+ { name:"事业脑女王", main:"YE", sub:"JIAO", bias:0,
+   motto:"搞钱的路上，自带女王气场。",
+   desc:"你的剧本是职场大女主线：清醒的目标感加上不俗的人缘，让你在往上走的路上既有实力也有助力。你不是只会埋头苦干的类型，你懂借力、懂经营自己、懂在关键场合发光。你的野心从不藏着掖着，因为你知道：想要的生活，只能自己挣来。后半程剧本：位置越来越高，底气越来越足。",
+   love:"慕强是你的本能，能陪你升级打怪的人才配入场。",
+   career:"适合竞争型赛道，你的上限比大多数人以为的高。",
+   lucky:"大胆谈钱、谈资源，你的女王运在「开口」里。" },
+ { name:"躺赢锦鲤", main:"XIANG", sub:"ZI", bias:-1,
+   motto:"你只管开心，好运自会敲门。",
+   desc:"你是传说中的好运体质：不争不抢，但好事总能轮到你。秘诀其实不在玄学，在你的松弛感——不内耗、不拧巴，机会来了接得住，烦恼来了放得下。你的剧本是「躺赢」型：别人拼命卷的，你笑着就拿到了。这份福气羡慕不来，因为它长在你的心态上：心宽的人，路自然宽。",
+   love:"随缘但不随便，感觉对了就是对了。",
+   career:"适合氛围轻松的团队，越松弛发挥越好。",
+   lucky:"保持你的好心情，它就是你的招财猫。" },
+ { name:"慢生活主角", main:"XIANG", sub:"LI", bias:0,
+   motto:"日子慢慢过，幸福稳稳来。",
+   desc:"你早就想通了：人生不是赛跑，不必事事抢先。你的剧本是「人间清醒慢生活」型：有自己的节奏，不被焦虑裹挟；会算账，但不为钱活着；懂取舍，知道什么才是真正重要的。你的幸福感不来自赢过谁，来自每个当下都过得踏实。这样的人，年轻时看着「没野心」，后来才发现，人家赢的是整个人生。",
+   love:"慢热但长情，认定了就是一辈子。",
+   career:"适合稳定积累型领域，细水长流最适合你。",
+   lucky:"别被别人的节奏带乱，你的时区刚刚好。" },
+ { name:"恶毒女配翻身命", main:"YE", sub:"WEN", bias:2,
+   motto:"剧本说我是女配，我偏要活成主角。",
+   desc:"你早就发现了，自己不是那种人见人爱的甜妹性子：有主见、有棱角，还不太爱解释，放在电视剧里，这种人设容易被误会成「女配」。但你的剧本后半段全是翻身戏：你把委屈全换成往上走的燃料，温柔只留给值得的人，狠劲都用在自己的前途上。你不屑卖惨，也不靠讨好换机会，想要的就自己去挣。等尘埃落定大家才发现，原来主角一直是你。",
+   love:"不演深情人设，爱你的人会连你的棱角一起爱。",
+   career:"适合逆风局，越不被看好，你打得越漂亮。",
+   lucky:"别急着洗白，翻身的戏份都写在后半段。" },
+ { name:"白月光命", main:"WEN", sub:"JIAO", bias:0,
+   motto:"你是很多人心里，那一抹忘不掉的光。",
+   desc:"你的剧本是「白月光」线：温柔、干净，恰到好处地出现在很多人的青春里。你不争抢，却总被惦记；不刻意经营，却人缘极好。你待人接物有种天然的分寸感，亲近但不黏人，疏离又不冷漠，谁和你相处都觉得如沐春风。你的杀伤力不在浓烈，在难忘：多年以后别人想起你，心里还是会软一下。这样的命格不靠轰轰烈烈取胜，靠的是细水长流的好，让人越品越放不下。",
+   love:"你值得被明目张胆地偏爱，别只做别人心里的遗憾。",
+   career:"适合靠口碑和人格魅力吃饭的领域，形象就是资产。",
+   lucky:"保持你的干净气场，念念不忘，必有回响。" },
+ { name:"猫系女主命", main:"WEN", sub:"ZI", bias:1,
+   motto:"亲近随缘，独立是本能。",
+   desc:"你像猫：心情好时软乎乎地凑过来撒娇，心情不好时谁也别想找到你。朋友都说你难约，但约到了又是另一副软乎乎的样子，反差感拉满。你的剧本是「亲密有度」型：你爱人，但更爱自己；你黏人，但从不依赖谁。你的温柔带着自由的味道，越是不抓紧，越让人想靠近。这种忽远忽近不是套路，是你天生的分寸感：世界再热闹，你也要留一块只属于自己的领地。",
+   love:"给彼此留空间的感情最适合你，捆绑式的爱会让你想逃。",
+   career:"适合弹性大、能独立作业的工作，规律坐班会耗掉你的灵气。",
+   lucky:"偶尔消失一下，你的魅力在「找不到你」时最贵。" },
+ { name:"学霸开挂命", main:"LI", sub:"YE", bias:-1,
+   motto:"别人拼天赋，你拼的是开挂的脑子。",
+   desc:"你的剧本自带学习外挂：理解力快、记性好、还肯下功夫，别人头疼的难题到你这儿都是送分题。你不是死读书的类型，你赢在方法：擅长把复杂的东西拆成简单的步骤，再一步步吃掉它。你的野心有知识托底，所以走得又稳又远。这条线前期靠考试改命，后期靠认知赚钱。你对世界永远保持好奇，学什么都像玩一样上头，这份劲头最难得。",
+   love:"智性恋本恋，能在思想上接住你的人最对味。",
+   career:"适合拼认知和专业壁垒的赛道，你的脑子就是印钞机。",
+   lucky:"每次想偷懒时，想想你的天赋不允许你平庸。" },
+ { name:"温婉书香命", main:"LI", sub:"WEN", bias:1,
+   motto:"腹有诗书气自华，温柔里藏着见识。",
+   desc:"你的剧本是书香气质的女主线：说话慢声细气，脑子里却装着山川湖海。你读过的书、走过的路，都沉淀成了气质：不张扬、不喧哗，但一张口就让人觉得舒服又有分量。你的理性是温润的，从不咄咄逼人；你的温柔有见识撑腰，从不是没主见。你不争一时的输赢，因为你知道，气质和修养才是女人一辈子的底牌。这样的女子，年轻时是一股清流，年长后是家里的定海神针。",
+   love:"适合灵魂同频的伴侣，能聊到一起比什么都重要。",
+   career:"适合文化、教育、内容类领域，气质就是你的竞争力。",
+   lucky:"多读书，你的好运都藏在字里行间。" },
+ { name:"慢热宝藏命", main:"LI", sub:"ZI", bias:0,
+   motto:"第一眼普通，越了解越上头。",
+   desc:"你不是一眼惊艳型，你是耐品型。初见时你安静、有点距离感，别人容易低估你；相处久了才发现，你脑子清醒、内心自由，还有一肚子有趣的东西。你的剧本是「宝藏待挖」线：不靠第一印象抢分，靠日久见人心翻盘。你的朋友不多，但留下的都是真心的；你的光芒不刺眼，但谁靠近谁上瘾。你不需要讨好任何人，因为你知道，真正的好东西，从来都不怕晚。",
+   love:"慢热的人值得慢慢爱，能等你打开心门的人才是对的人。",
+   career:"适合需要深度和耐心的领域，你的价值在长尾里。",
+   lucky:"别急着证明自己，宝藏都是被慢慢发现的。" },
+ { name:"人间清醒富婆命", main:"LI", sub:"XIANG", bias:0,
+   motto:"钱要花在刀刃上，日子要过在心坎上。",
+   desc:"你的剧本是「清醒享乐派富婆」：你不是苦哈哈攒钱的类型，你是会算账地享受生活，每一笔钱花得明白，每一份快乐买得值。你早就想通了：钱是用来提升生活质量的，不是用来制造焦虑的。这份通透不是天生的，是你早早看透了钱和生活的关系换来的。你的理财头脑配上松弛心态，让你在同龄人里显得格外通透：不攀比、不跟风，却什么好东西都没落下，越往后越宽裕。",
+   love:"消费观合拍比颜值更重要，三观一致才能一起把日子过好。",
+   career:"适合和钱打交道或能精细化运营的领域，算账是你的天赋。",
+   lucky:"该花就花，会花钱的人才更会赚钱。" },
+ { name:"摇滚叛逆命", main:"ZI", sub:"YE", bias:0,
+   motto:"规矩是用来打破的，人生是用来燥的。",
+   desc:"你的剧本天生带着摇滚乐的鼓点：不服管、不认命、不走寻常路。学生时代你可能是老师头疼的那类人，但长大后大家才发现，你的「叛逆」其实是超前的清醒：你只是比别人更早知道自己要什么。你的自由不是躺平，是带着野心去闯，想做的事谁也拦不住。你不怕走弯路，因为你知道，弯路上的风景也是人生的一部分。这条线注定不平顺，但注定精彩，高光全在你自己写的段落里。",
+   love:"只接受能陪你一起疯的人，无聊的灵魂趁早散场。",
+   career:"适合创业、创意、舞台型赛道，规则越少你越强。",
+   lucky:"你的运气在「不听话」里，越叛逆越有出路。" },
+ { name:"旅行家命", main:"ZI", sub:"WEN", bias:1,
+   motto:"世界那么大，你的心装得下。",
+   desc:"你的剧本是一本行走的游记：比起攒钱攒房，你更想攒故事。你对世界永远好奇，对远方永远心软，一条没走过的路、一座没去过的城，都能让你眼睛发亮。但你不是冷漠的过客，你走得再远，也记得给在乎的人带一份惦记。别人攒的是存款，你攒的是随时出发的勇气和一路的好故事。你的自由带着温度，所以你的故事里既有风景，也有人情。这一生，你的财富是见过世面的从容。",
+   love:"最好的爱情是有人陪你看世界，也有人等你回家。",
+   career:"适合流动性强、能接触新事物的领域，坐得太稳你会蔫。",
+   lucky:"多出门，你的贵人和好运都在下一站。" },
+ { name:"飒爽江湖命", main:"ZI", sub:"LI", bias:1,
+   motto:"快意恩仇，但心里有杆秤。",
+   desc:"你的剧本是武侠女主线：行事利落、爱憎分明，朋友有难你第一个到，有人越界你也不含糊。但你不是莽撞的侠气，你的飒爽底下藏着清醒的判断：该帮的帮到底，该断的断干净，从不让自己吃哑巴亏。你活得像一阵风，又像一把尺，自由是你的江湖，原则是你的门派。你的朋友遍天下不是没道理的，这份仗义和分寸，谁都愿意买账。认识你的人都说，和你相处，痛快又安心。",
+   love:"欣赏你侠气的人才配站在你身边，扭扭捏捏的趁早出局。",
+   career:"适合需要决断力和担当的位置，你的气场天生压得住场。",
+   lucky:"你的福气在「仗义」里，帮过的人都会回来帮你。" },
+ { name:"田园归隐命", main:"ZI", sub:"XIANG", bias:0,
+   motto:"半亩田园半亩心，日子过成喜欢的样子。",
+   desc:"你的剧本是「归园田居」现代版：你对大城市的热闹没有执念，心里向往的是有院子、有花草、有三餐四季的慢日子。你的自由不是远走高飞，是随时能停下来的底气；你的松弛不是摆烂，是真把生活过明白了。别人追逐的风口你不在意，你在意的是今晚的菜新不新鲜、明天的阳光好不好。你不羡慕任何人的高楼大厦，因为你心里早有一片自己的山野。这样的命，福气都藏在日常里。",
+   love:"适合能陪你把日子过成诗的人，轰轰烈烈不如细水长流。",
+   career:"适合节奏自主、亲近自然或生活方式的领域，别把自己困在格子间。",
+   lucky:"亲近土地和自然，你的好运在烟火气里生长。" },
+ { name:"海后气场命", main:"JIAO", sub:"YE", bias:0,
+   motto:"你一出场，全场的目光都有了归处。",
+   desc:"你的剧本自带女王登场的背景音乐：气场强、存在感强，人群里第一个被注意到的总是你。但你不是空有气势的花瓶，你的野心配得上你的气场，你清楚地知道自己要什么，也敢大大方方地争取。你的魅力是武器，野心是底牌，两样加起来，就是行走的「不好惹」。别人等机会，你本身就是机会，全场都愿意为你让出一条路。这条线越往后走越耀眼，你注定是要站在光里的人。",
+   love:"你的气场只留给降得住你、也舍不得降你的人。",
+   career:"适合台前和带团队的角色，你天生就是焦点位。",
+   lucky:"大胆站到前面去，你的运气在聚光灯下。" },
+ { name:"反差萌命", main:"JIAO", sub:"LI", bias:0,
+   motto:"人前闪闪发光，人后冷静缜密。",
+   desc:"你的剧本最大的看点是反差：台前你是气氛担当，笑点泪点全拿捏；台后你又是全场最清醒的那个，账算得比谁都明白。别人以为你靠性格吃饭，其实你靠的是性格加脑子。你懂得什么时候发光、什么时候收敛，这份切换自如的本事，让你在人群里既讨喜又不吃亏。你的魅力经得起细看，因为里子和面子你都有。相处久了的人都会感叹：你这个人，怎么越看越有意思，越处越上头。",
+   love:"能看懂你两面的人最珍贵，别只给人看热闹的那一面。",
+   career:"适合需要台前表现加幕后判断的复合型角色。",
+   lucky:"你的反差就是你的记忆点，大方展示它。" },
+ { name:"社牛发光命", main:"JIAO", sub:"ZI", bias:1,
+   motto:"哪里都是你的主场，快乐是你的通行证。",
+   desc:"你的剧本是行走的快乐源泉：三分钟能和陌生人聊成老朋友，冷场在你这儿不存在。你天生带着感染力，心情写在脸上，快乐藏不住也装不完。你的自由和社交天赋绑在一起，你不是为了合群才热闹，你是真的享受人群。这条线的好运大多来自人：朋友带来的机会、热闹带来的缘分。你的微信里存着半个世界的人脉，随便摇一摇，都能摇出惊喜。越爱玩越有福，越发光越好运。",
+   love:"和你在一起不会无聊，能接住你快乐的人最适合你。",
+   career:"适合销售、主播、活动、公关类领域，人群就是你的能量场。",
+   lucky:"多出门社交，你的好运都在人堆里等你。" },
+ { name:"运动元气命", main:"JIAO", sub:"XIANG", bias:0,
+   motto:"元气满格，快乐和健康你都要。",
+   desc:"你的剧本是活力四射的运动系女主：你闲不住，爱出汗、爱组局、爱一切让身体动起来的事。你的好心情不是装出来的，是动出来的，跑一场步、打一场球，烦恼就散了一大半。你的人缘也跟着你的元气走，谁都愿意和正能量的人一起玩。你像一颗行走的小太阳，晒到谁，谁的心情就跟着好起来。这条线的好命写在状态里：身体好、心态好、朋友多，日子自然越过越带劲。",
+   love:"适合能陪你动起来的人，一起流汗的感情最牢靠。",
+   career:"适合氛围活跃、需要体力和感染力的领域，你的存在就是团队兴奋剂。",
+   lucky:"动起来，你的好运跟着你的脚步一起加速。" },
+ { name:"美食治愈命", main:"XIANG", sub:"WEN", bias:0,
+   motto:"人间烟火气，最抚你人心。",
+   desc:"你的剧本围着一口热饭展开：你相信再大的烦恼，一顿好吃的也能治好一半。你对美食的热爱不是贪吃，是对生活的诚意：会挑、会做、会享受，还总惦记着给身边人留一口。你的松弛感长在味蕾上，你的温柔藏在饭菜里。谁和你过日子谁有福，胃被照顾好了，心也就安定了。你的厨房就是你的道场，一蔬一饭里，藏着你对世界全部的温柔。这份福气不张扬，但谁沾上谁知道。",
+   love:"能陪你吃遍大街小巷、还夸你做饭好吃的人，就是对的人。",
+   career:"适合和生活、美食、服务相关的领域，你的热爱能变成口碑。",
+   lucky:"吃点好的，你的财运和福气都从胃开始。" },
+ { name:"艺术家命", main:"XIANG", sub:"JIAO", bias:0,
+   motto:"你眼里的世界，比别人多一层颜色。",
+   desc:"你的剧本是天生的艺术家线：感受力比常人细腻好几倍，一首歌、一束光、一个黄昏，都能让你心里起波澜。你不屑于按标准答案活着，你要用自己的方式表达：画画、拍照、写字、穿搭，你的生活本身就是作品。你的松弛来自审美，你的魅力来自表达。这条路前期可能被说「不务实」，后期才发现，能把日子过成艺术的人最稀缺。你不需要被所有人理解，懂你的人，自然会为你驻足。",
+   love:"需要被理解你的敏感，懂你奇奇怪怪的人才配拥有你的可可爱爱。",
+   career:"适合设计、内容、艺术类领域，你的感受力就是生产力。",
+   lucky:"多记录、多表达，你的好运藏在作品里。" },
+ { name:"天选女主命", main:"XIANG", sub:"YE", bias:1,
+   motto:"不争不抢，但该是你的，一样都不会少。",
+   desc:"你的剧本有种「老天偏爱」的气质：你看起来不争不抢、随遇而安，但仔细看，该拿的机会、该有的人、该赚的钱，最后都稳稳落进你手里。秘密在于，你的松弛是表象，心里其实一直有数，你知道自己值得什么，所以不慌、不抢、不将就。这份「不费力的赢」最让人羡慕，因为它装不出来，是命格里自带的底气。你什么都不用做，只要站在那里，好运就自己排着队来找你。",
+   love:"不将就也不追赶，对的人会自己走到你面前。",
+   career:"适合顺势而为的赛道，你的节奏感比蛮力更管用。",
+   lucky:"保持你的不慌不忙，好运最喜欢你这种人。" }
+];
+
+/* ================= 逻辑区 ================= */
+const DIMS = ["YE","WEN","LI","ZI","JIAO","XIANG"];
+const CN_NUM = ["一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十","二十一","二十二","二十三","二十四"];
+let cur = 0;
+let scores = null;
+
+function resetScores(){ scores = {}; DIMS.forEach(d => scores[d] = 0); }
+function show(id){
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+  document.getElementById(id).classList.add("on");
+  window.scrollTo(0,0);
+}
+function renderQuestion(){
+  const item = QUESTIONS[cur];
+  document.getElementById("q-tag").textContent = "第 " + CN_NUM[cur] + " 题";
+  document.getElementById("q-text").textContent = item.q;
+  document.getElementById("progress-num").textContent = (cur+1) + " / " + QUESTIONS.length;
+  document.getElementById("progress-fill").style.width = (cur / QUESTIONS.length * 100) + "%";
+  const box = document.getElementById("q-opts");
+  box.innerHTML = "";
+  item.o.forEach(opt => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.type = "button";
+    b.textContent = opt[0];
+    b.addEventListener("click", () => pick(b, opt));
+    box.appendChild(b);
+  });
+}
+function pick(btn, opt){
+  btn.classList.add("picked");
+  scores[opt[1]] += opt[2];
+  scores[opt[3]] += opt[4];
+  setTimeout(() => {
+    cur++;
+    if (cur < QUESTIONS.length) renderQuestion();
+    else showResult();
+  }, 180);
+}
+function computeResult(){
+  let best = null, bestScore = -1;
+  RESULTS.forEach(r => {
+    const s = scores[r.main] * 3 + scores[r.sub] * 2 + (r.bias || 0);
+    if (s > bestScore) { bestScore = s; best = r; }
+  });
+  return best;
+}
+function showResult(){
+  const r = computeResult();
+  document.getElementById("progress-fill").style.width = "100%";
+  document.getElementById("r-name").textContent = r.name;
+  document.getElementById("r-motto").textContent = r.motto;
+  document.getElementById("r-desc").textContent = r.desc;
+  document.getElementById("r-love").textContent = r.love;
+  document.getElementById("r-career").textContent = r.career;
+  document.getElementById("r-lucky").textContent = r.lucky;
+  show("view-result");
+}
+document.getElementById("btn-start").addEventListener("click", () => {
+  resetScores(); cur = 0; renderQuestion(); show("view-quiz");
+});
+document.getElementById("btn-again").addEventListener("click", () => {
+  resetScores(); cur = 0; renderQuestion(); show("view-quiz");
+});
+</script>
+</body>
+</html>
